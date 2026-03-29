@@ -42,6 +42,7 @@ function ShaderPlane({
     const tex = new THREE.CanvasTexture(segCanvasRef.current);
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
+    tex.colorSpace = THREE.NoColorSpace;
     return tex;
   }, [segCanvasRef]);
 

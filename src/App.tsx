@@ -81,9 +81,9 @@ function ArcReactorButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="absolute bottom-8 left-1/2 -translate-x-1/2 group"
-      style={{ zIndex: 30 }}
+      className="group relative shrink-0"
       title="Toggle Jarvis Mode"
     >
       <div className="relative w-14 h-14 flex items-center justify-center">
@@ -163,10 +163,10 @@ function SegmentButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="absolute bottom-8 left-1/2 group"
-      style={{ zIndex: 30, marginLeft: 50 }}
-      title="Toggle Person Segmentation"
+      className="group relative shrink-0"
+      title="Segmentar pessoa (efeito azul só no fundo)"
     >
       <div className="relative w-12 h-12 flex items-center justify-center">
         {active && (
@@ -233,7 +233,7 @@ export default function App() {
   const jarvisRef = useRef(false);
 
   const [segMode, setSegMode] = useState(false);
-  const { maskCanvasRef } = useSegmentation(
+  const { maskCanvasRef, maskReady } = useSegmentation(
     videoRef,
     videoReady,
     jarvisMode && segMode,
@@ -247,6 +247,7 @@ export default function App() {
     const next = !jarvisMode;
     setJarvisMode(next);
     jarvisRef.current = next;
+    if (!next) setSegMode(false);
   };
 
   if (error) return <ErrorScreen message={error} />;
@@ -263,18 +264,23 @@ export default function App() {
             jarvisRef={jarvisRef}
             gestureRef={gestureRef}
             segCanvasRef={maskCanvasRef}
-            segEnabled={jarvisMode && segMode}
+            segEnabled={jarvisMode && segMode && maskReady}
             visible={active}
           />
           <HandOverlay landmarksRef={landmarksRef} />
           {jarvisMode && <JarvisHUD />}
-          <ArcReactorButton active={jarvisMode} onClick={toggleJarvis} />
-          {jarvisMode && (
-            <SegmentButton
-              active={segMode}
-              onClick={() => setSegMode((v) => !v)}
-            />
-          )}
+          <div
+            className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-row items-center gap-5 pointer-events-auto"
+            style={{ zIndex: 40 }}
+          >
+            <ArcReactorButton active={jarvisMode} onClick={toggleJarvis} />
+            {jarvisMode && (
+              <SegmentButton
+                active={segMode}
+                onClick={() => setSegMode((v) => !v)}
+              />
+            )}
+          </div>
         </>
       )}
     </div>
